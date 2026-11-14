@@ -12,7 +12,7 @@ There is no single finite list of “all variables” for these services. Most e
 3. Extract the variables, units, dimensions, valid ranges, quality flags, and fill values from that metadata.
 4. Request only the selected variables.
 
-The variable lists below identify the public metadata mechanism and the principal hydrology-related variables currently documented. They are not a replacement for the product-specific schema.
+The variable lists below identify the public metadata mechanism and concrete variables that can be requested from named products. They are not a replacement for the product-specific schema, especially when a product has multiple versions.
 
 ## At-a-glance comparison
 
@@ -67,6 +67,22 @@ Variables are collection-specific. Common GES DISC hydrology and water-cycle var
 
 **Authoritative variable procedure:** obtain a granule URL from CMR, inspect its OPeNDAP DMR/DAS or open it with `xarray`, and enumerate `Dataset.data_vars` plus `Dataset.coords`. The NASA tutorial demonstrates this with MERRA-2 `M2T1NXSLV.5.12.4`; its example includes variables such as `CLDPRS`, `CLDTMP`, `DISPH`, `H1000`, `H250`, `H500`, `V250`, `V2M`, `V500`, `V50M`, `V850`, and `ZLCL`.
 
+### Concrete fetchable variables
+
+| Product | Variables |
+|---|---|
+| GPM IMERG Final Half-Hourly `GPM_3IMERGHH.07` | `precipitationCal`, `precipitationUncal`, `randomError`, `probabilityLiquidPrecipitation`, `precipitationQualityIndex`, `precipitationWeight`, `IRin`, `MWprecipitation`, `lat`, `lon`, `time` |
+| GLDAS Noah `GLDAS_NOAH10_3H.2.1` | `Rainf_f_tavg`, `Evap_tavg`, `Qs_acc`, `Qsb_acc`, `SoilMoi0_10cm_inst`, `SoilMoi10_40cm_inst`, `SoilMoi40_100cm_inst`, `SoilMoi100_200cm_inst`, `SWE_inst`, `Tair_f_inst`, `Wind_f_inst`, `PotEvap_tavg` |
+| MERRA-2 `M2T1NXSLV.5.12.4` | `T2M`, `QV2M`, `PS`, `SLP`, `U2M`, `V2M`, `PRECTOT`, `EVAP`, `CLDPRS`, `CLDTMP`, `DISPH`, `ZLCL`, `lat`, `lon`, `time` |
+
+Example OPeNDAP constraint expression:
+
+```text
+...?dap4.ce=/precipitationCal;/lat;/lon;/time
+```
+
+The exact collection variable inventory can also be found through the CMR collection’s `associations.variables` links and the granule’s OPeNDAP DMR.
+
 ### Authentication
 
 Many GES DISC data and OPeNDAP requests require NASA Earthdata Login. The Python tutorial requires Earthdata prerequisite files or `earthaccess.login()`. Do not hard-code credentials.
@@ -106,6 +122,17 @@ The available variables depend on the selected Giovanni data source. Common hydr
 - Derived statistics such as anomaly, climatology, trend, minimum, maximum, mean, standard deviation, and correlation.
 
 The selected variable’s product metadata is the authority for exact names, units, dimensions, temporal resolution, spatial resolution, uncertainty, and missing-data conventions.
+
+### Concrete Giovanni selections
+
+Giovanni commonly exposes the underlying GES DISC names, including:
+
+- IMERG: `precipitationCal`, `precipitationUncal`.
+- MERRA-2: `PRECTOT`, `EVAP`, `T2M`, `QV2M`, `PS`, `U2M`, `V2M`.
+- GLDAS: `Rainf_f_tavg`, `Evap_tavg`, `Qs_acc`, `Qsb_acc`, `SoilMoi0_10cm_inst`, `SWE_inst`.
+- Derived Giovanni operations: time average, area average, anomaly, climatology, trend, minimum, maximum, standard deviation, and correlation of a selected source variable.
+
+Giovanni may display a human-readable label while the downloadable result uses the source variable name. Record both the displayed label and the product short name/version.
 
 ---
 
@@ -178,6 +205,21 @@ AppEEARS variables are the layers returned by `GET /product/{product}`. Across t
 
 Do not infer a layer’s physical units or scale from its name; read the layer metadata before decoding values.
 
+### Concrete AppEEARS products and layers
+
+These are requestable layer names for commonly used products; verify the current spelling with `GET /api/product/{product}` before submitting a task:
+
+| Product | Fetchable layers |
+|---|---|
+| `SRTMGL1_NC.003` | `SRTMGL1_DEM`, `SRTMGL1_NUM` |
+| `MOD13Q1.061` | `250m 16 days NDVI`, `250m 16 days EVI`, `250m 16 days VI Quality`, `250m 16 days pixel reliability` |
+| `MOD11A1.061` | `LST_Day_1km`, `LST_Night_1km`, `QC_Day`, `QC_Night`, `Emis_31`, `Emis_32`, `Clear_day_cov`, `Clear_night_cov`, `Day_view_time`, `Night_view_time` |
+| `MYD11A1.061` | `LST_Day_1km`, `LST_Night_1km`, `QC_Day`, `QC_Night`, `Emis_31`, `Emis_32` |
+| `MCD15A3H.061` | `Fpar_500m`, `Lai_500m`, `FparLai_QC`, `FparExtra_QC`, `FparStdDev_500m`, `LaiStdDev_500m` |
+| `MOD10A1.061` | `NDSI_Snow_Cover`, `NDSI_Snow_Cover_Basic_QA`, `NDSI_Snow_Cover_Algorithm_Flags_QA`, `NDSI_Snow_Cover_Additional_QA`, `Snow_Albedo_Daily_Tile` |
+
+For water-cycle work, the most directly useful AppEEARS layers in this table are elevation, snow cover, snow albedo, vegetation state, and land-surface temperature; AppEEARS layer availability is product-specific.
+
 ---
 
 ## 4. RADARSAT Constellation Mission (RCM)
@@ -217,6 +259,17 @@ The exact bands depend on acquisition mode and product. Common variables/attribu
 - Derived ARD fields where supplied: normalized polarimetric covariance/coherency terms, intensity/backscatter bands, data masks, and STAC EO/SAR extension properties.
 
 For a complete variable list, parse the STAC item and product XML for the exact product rather than using a generic RCM list.
+
+### Concrete RCM values that can be fetched
+
+RCM raster requests return image bands rather than a universal list of hydrological columns. Common fetchable band/value identifiers include:
+
+- Polarization channels: `HH`, `HV`, `VH`, `VV`.
+- Compact-polarimetry channels, where supported: circular/linear compact-pol channels such as `RH`, `RV`, `CH`, and `CV` (the exact naming is product-specific).
+- Calibrated backscatter products: `Beta0`, `Sigma0`, and `Gamma0`.
+- Product metadata: acquisition start/end time, `incidenceAngle`, `orbitDirection`, `lookDirection`, `beam`, `swath`, `pixelSpacing`, `rangeResolution`, `azimuthResolution`, `polarization`, `processingLevel`, `calibration`, `crs`, `boundingBox`, and quality/mask fields.
+
+For STAC, fetch the exact `assets` and `properties` from the item. For a standard image, fetch the GeoTIFF asset and read the band descriptions and XML calibration metadata; the band labels depend on the acquisition mode.
 
 ### Canada-centricity
 
@@ -275,6 +328,23 @@ Common hydrological/environmental variables include:
 
 For each selected datatype, `includeAttributes=true` can expose attributes such as observation flags and source qualifiers. `units=metric` or `units=standard` can convert supported fields.
 
+### Concrete NCEI variables
+
+| Dataset | Fetchable `dataTypes` |
+|---|---|
+| `daily-summaries` (GHCN-Daily) | `PRCP`, `SNOW`, `SNWD`, `TMAX`, `TMIN`, `TAVG`, `AWND`, `WSF2`, `WSF5`, `WDF2`, `WDF5`, `WT01`-`WT11` where present |
+| `global-hourly` | `TMP`, `DEW`, `SLP`, `WND`, `VIS`, `AA1`, `AA2`, `AA3`, `GA1`, `GA2`, `GA3`, `GF1`, `GF2`, `GF3` where present |
+| `global-summary-of-the-year` | `PRCP`, `SNOW`, `SNWD`, `TAVG`, `TMAX`, `TMIN`, `DP01`, `DP05`, `DP10`, `DSND`, `DSNW`, `DT00`, `DT32`, `DX32`, `DX70`, `DX90` |
+| `global-marine` | `WIND_DIR`, `WIND_SPEED`, plus dataset-specific pressure, temperature and wave fields |
+
+Example:
+
+```text
+.../data/v1?dataset=daily-summaries&stations=USW00094728&
+startDate=2020-01-01&endDate=2020-12-31&
+dataTypes=PRCP,SNOW,SNWD,TMAX,TMIN&format=json&includeAttributes=true
+```
+
 ### Canada-centricity
 
 NCEI is a US NOAA service with global datasets. It is not Canada-centric, but it contains observations and climate records for Canada.
@@ -305,6 +375,8 @@ For every GEO.ca record, inspect:
 
 CHN is a national hydrography resource. Its layers may include flowlines, waterbodies, catchments, watersheds, drainage structures and related hydrographic features. Exact fields are layer-specific; use the ArcGIS REST service’s layer metadata and `/fields` definitions.
 
+The current CHN ArcGIS service exposes these fetchable feature layers: `Hydrolocation` (1), `Geonames` (3), `Flow direction` (4), `Flowline (large-scale)` (5), `Flowline (medium-scale)` (6), `Flowline (small-scale)` (7), `Flowline (smaller-scale)` (8), `Work Unit` (9), `Catchment Aggregate` (10), `Catchment` (11), and `Waterbody` (12). Query a layer’s `/query?outFields=*` to retrieve its current attribute names.
+
 ### MSC GeoMet-OGC-API
 
 - Landing page: <https://api.weather.gc.ca/>
@@ -334,6 +406,20 @@ The OpenAPI schema exposes collection-specific properties. The documented AHCCD 
 `identifier`, `lat`, `lon`, `period_group`, `period_value`, `pressure_sea_level`, `pressure_sea_level_units`, `pressure_station`, `pressure_station_units`, `province`, `rain`, `rain_units`, `snow`, `snow_units`, `station_id`, `temp_max`, `temp_max_units`, `temp_mean`, `temp_mean_units`, `temp_min`, `temp_min_units`, `total_precip`, `total_precip_units`, `wind_speed`, `wind_speed_units`, and `year`.
 
 Other GeoMet collections expose their own weather, climate, hydrometric, forecast, snow, ice, precipitation, streamflow, water-level, raster and warning variables. Always query the selected collection’s `/queryables` and metadata.
+
+### Concrete Canadian water variables
+
+For the `hydrometric-realtime` collection, request the current feature set and inspect its schema/queryables:
+
+```text
+https://api.weather.gc.ca/collections/hydrometric-realtime/items?f=json
+https://api.weather.gc.ca/collections/hydrometric-realtime/schema?f=json
+https://api.weather.gc.ca/collections/hydrometric-realtime/queryables?f=json
+```
+
+The hydrometric collections expose water-level and discharge observations. Common fields include `station_number`, `station_name`, `datetime`/`date`, `water_level`, `discharge`, `latitude`, `longitude`, `province`, `agency`, and observation/quality symbols; the exact property names are collection-version dependent.
+
+For the documented `ahccd-annual` collection, exact fetchable properties include `rain`, `snow`, `total_precip`, `temp_min`, `temp_mean`, `temp_max`, `pressure_sea_level`, `pressure_station`, `wind_speed`, `year`, `station_id`, `lat`, and `lon`, together with the corresponding `*_units` fields.
 
 ### Canada-centricity
 
@@ -382,6 +468,17 @@ https://cmr.earthdata.nasa.gov/search/granules.json?short_name=SWOT_L2_HR_RiverS
 | Ocean products | Sea-surface height and related ocean variables; consult the PO.DAAC collection schema |
 
 The RiverSP collection describes water-surface elevation, slope, width and discharge for river reaches of approximately 10 km and nodes at approximately 200 m spacing. Exact attribute names, units, flags and version-specific fields are defined in the product description document and the granule schema.
+
+### Concrete SWOT variable names
+
+Common RiverSP/LakeSP attribute names include:
+
+- River reaches/nodes: `wse`, `wse_u`, `width`, `width_u`, `slope`, `slope_u`, `area`, `area_u`, `discharge`, `discharge_u`, `reach_id`, `node_id`, `time`, `geometry`.
+- River discharge variants may include algorithm- or constraint-specific fields such as `q_cnf_*`, `q_b`, `q_g`, and consensus/uncertainty fields; the wildcard suffix is version-specific.
+- Lake observations: `lake_id`, `wse`, `wse_u`, `area`, `area_u`, storage/volume-change fields, observation time, geolocation and quality flags.
+- Pixel cloud/raster NetCDF: water-surface elevation, latitude/longitude, pixel area, classification, uncertainty and quality-flag variables.
+
+For a versioned product, use the NetCDF variable list or Shapefile `.dbf` fields from the actual granule. Do not mix RiverSP Version C/D names with another collection version.
 
 ### Canada-centricity
 
