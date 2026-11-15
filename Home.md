@@ -24,6 +24,11 @@ Das Tool beantwortet: **Was** ändert sich? **Wo**? **Wie stark**? **Ist es sign
 | ↳ [Water, Land and Ocean](Variables-Water-Land-Ocean) | Niederschlag (GPM, TRMM, GPCP), Landmodelle (GLDAS, NLDAS, FLDAS, NCA-LDAS), GRACE, Bodenfeuchte, SWOT-Flüsse und -Seen, Ozeanbiologie, Schnee-Albedo | Niederschlag, Gletscher, Fluss und Meer |
 | ↳ [Soil](Variables-Soil) | SoilGrids-Karten und WoSIS-Bodenprofile | Spurschritt Boden |
 | ↳ [Variables Index](Variables-Index) | Alle 3314 Variablen-IDs mit Langname, Einheit und Link zur Erklärung | Zum Nachschlagen einer ID |
+| [Catalogues Index](Catalogues-Index) | Übersicht aller Kataloge (8630 Einträge): wo Daten liegen – Rechenzentren, Collections, Produkte, Kartenebenen, Stationen, Datensätze; Weg vom Katalogeintrag zu den Daten (englisch) | Beim Suchen nach einem Produkt oder einer Station |
+| ↳ [NASA Collections](Catalogues-NASA-Collections) | CMR-Rechenzentren und alle Collections von GES DISC, LAADS und OB.DAAC (mit CMR- und STAC-ID) | |
+| ↳ [NASA Products](Catalogues-NASA-Products) | AppEEARS-Produkte, LAADS-Archiv, OB.DAAC-Datentypen, EONET-Kategorien, Beispiel-Dateilisten | |
+| ↳ [Maps and Stations](Catalogues-Maps-and-Stations) | GIBS-Kartenebenen und AERONET-Stationen mit Koordinaten | |
+| ↳ [Other Providers](Catalogues-Other-Providers) | Copernicus CDS, MSC GeoMet, USGS, NOAA NCEI, EODMS | |
 | [IdeenSammlung](IdeenSammlung) | Link zur gemeinsamen Ideensammlung (CryptPad) | Brainstorming |
 | [Spec v2 als PDF](https://github.com/bolli-colli/NASASpaceApps/blob/main/specs/Spec_v2_Earth_Trail_Detective.pdf) | Dieselbe Spec im Haupt-Repository (`specs/`) | Zum Teilen und Ausdrucken |
 

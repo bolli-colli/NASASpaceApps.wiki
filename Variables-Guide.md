@@ -123,7 +123,8 @@ The app turns every series into **monthly area means** and tests for a trend
 
 ## 5. Lists in `all_vars` that are not variables
 
-These lists name *where* data is, not *what* is measured. They are explained here once.
+These lists name *where* data is, not *what* is measured. They are explained here once;
+every entry is listed in the [Catalogues Index](Catalogues-Index) and its four pages.
 
 | Section | What it is | How to use it |
 |---|---|---|
