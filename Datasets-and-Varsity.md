@@ -188,8 +188,8 @@ This is the single table to build connectors from. Every row has a discovery cal
 
 | Credential | How the app obtains it | Header / use | Lifetime |
 |---|---|---|---|
-| NASA Earthdata Login (EDL) user token | Generate at <https://urs.earthdata.nasa.gov/> → *Generate Token*, or `POST https://urs.earthdata.nasa.gov/api/users/find_or_create_token` with HTTP basic auth | `Authorization: Bearer <token>` (GES DISC, NSIDC, PO.DAAC, LAADS, LP DAAC, OB.DAAC, Harmony, Giovanni API) | ~60 days; rotate |
-| EDL application approvals | In the EDL profile, approve *NASA GESDISC DATA ARCHIVE* and the other DAAC apps once | Without approval, data URLs return 401/403 even with a valid token | one-time |
+| NASA Earthdata Login (EDL) user token | Log in at <https://urs.earthdata.nasa.gov/> → *Generate Token* → *Generate Token* → *Show Token*, or `POST https://urs.earthdata.nasa.gov/api/users/token` with HTTP basic auth. Step-by-step: [§1 Authentication](#authentication-getting-an-earthdata-bearer-token) | `Authorization: Bearer <token>` (GES DISC, NSIDC, PO.DAAC, LAADS, LP DAAC, OB.DAAC, Harmony, Giovanni API) | 60 days; max 2 valid tokens; rotate |
+| EDL application approvals | EDL profile → *Applications → Authorized Apps → Approve More Applications* → approve *NASA GESDISC DATA ARCHIVE* (and the other DAAC apps you use) once | Without approval, data URLs return 401/403 even with a valid token | one-time |
 | AppEEARS token | `POST https://appeears.earthdatacloud.nasa.gov/api/login` with EDL basic auth | `Authorization: Bearer <token>` | ~48 h |
 | NCEI CDO token | Request by email at <https://www.ncei.noaa.gov/cdo-web/token> | `token: <value>` | long-lived; 5 req/s, 10,000/day |
 | CDS PAT | CDS profile page; accept each dataset licence | `~/.cdsapirc`: `url: https://cds.climate.copernicus.eu/api` and `key: <PAT>` | long-lived |
@@ -500,9 +500,72 @@ Also: `smflag` ✔ (quality flag).
 
 **Multi-model note:** NLDAS Noah, Mosaic and VIC are three models driven by the same forcing. The spread between them is a useful structural-uncertainty estimate for G4 trends. Report a trend as robust only if the models agree in sign.
 
-### Authentication
+### Authentication: getting an Earthdata bearer token
 
 GES DISC data, OPeNDAP and Harmony requests require NASA Earthdata Login plus approval of the *NASA GESDISC DATA ARCHIVE* application in the EDL profile. Use `earthaccess.login()` or a bearer token. Do not hard-code credentials.
+
+Each team member who runs the backend needs their own account and token. Do not share one token.
+
+**Step 1: create an Earthdata Login account (once)**
+
+1. Open <https://urs.earthdata.nasa.gov/users/new> and register. It is free.
+2. Confirm the e-mail address. Until you do, data downloads fail.
+
+**Step 2: approve the GES DISC application (once)**
+
+1. Log in at <https://urs.earthdata.nasa.gov/>.
+2. In the profile sub-navigation, open **Applications → Authorized Apps**.
+3. At the bottom of the page, click **Approve More Applications**.
+4. Search for `NASA GESDISC DATA ARCHIVE` and click **Approve**. Accept the End User License Agreement.
+5. Check that it now appears in the list of approved applications.
+6. If downloads from a `*.gesdisc.eosdis.nasa.gov` host still fail with 401/403, also approve every other app whose name contains "GESDISC".
+
+Without this step, a valid token still gets 401/403 on GES DISC data URLs.
+
+**Step 3: generate the token**
+
+1. Log in at <https://urs.earthdata.nasa.gov/>. You land on your profile page.
+2. In the sub-navigation, click **Generate Token**.
+3. Click the **Generate Token** button at the bottom of the page.
+4. Click **Show Token** and copy the value. Click **X** next to a token to revoke it.
+
+Limits: a token is valid for **60 days**, and you can have at most **two** valid tokens at once. Delete one before creating a third. Put a reminder in the calendar to rotate it.
+
+Scripted alternative (HTTP basic auth with your EDL username and password; returns 403 if you already have two tokens):
+
+```bash
+curl -s -u "$EARTHDATA_USERNAME" -X POST https://urs.earthdata.nasa.gov/api/users/token   # create
+curl -s -u "$EARTHDATA_USERNAME" https://urs.earthdata.nasa.gov/api/users/tokens          # list
+```
+
+Docs: <https://urs.earthdata.nasa.gov/documentation/for_users/user_token>
+
+**Step 4: give the token to the app**
+
+Put it in an environment variable or a git-ignored `.env` file. Never commit it and never send it to the browser front-end.
+
+```bash
+export EARTHDATA_TOKEN='<paste token>'
+```
+
+```python
+import earthaccess
+earthaccess.login(strategy="environment")   # reads EARTHDATA_TOKEN
+```
+
+For plain HTTP calls (GES DISC HTTPS, OPeNDAP, Harmony, Giovanni API), send the header `Authorization: Bearer $EARTHDATA_TOKEN`.
+
+Alternative without a token: `earthaccess.login(strategy="netrc")` reads `~/.netrc` with the line `machine urs.earthdata.nasa.gov login <user> password <pass>` (file mode `600`).
+
+**Step 5: check that it works**
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" \
+  -H "Authorization: Bearer $EARTHDATA_TOKEN" \
+  "https://api.giovanni.earthdata.nasa.gov/timeseries?data=<GiovanniVarId>&location=[48.2,16.4]&time=2024-01-01T00:00:00/2024-01-02T00:00:00"
+```
+
+`200` means the token works. `401 Bad or missing token` means the token is wrong or expired. A 401/403 only on GES DISC data URLs usually means Step 2 is missing.
 
 ---
 
