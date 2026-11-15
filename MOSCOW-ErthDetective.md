@@ -1,3 +1,7 @@
+> **Archiviert – Stand v1 (*Natural Experiment Detective*).** Diese Priorisierung gilt nicht mehr.
+> Die aktuelle MoSCoW-Liste für v2 *Earth Trail Detective* steht in
+> [Specification, Abschnitt 8](Specification#8-funktionale-anforderungen).
+
 ### Must have
 Kuratierte Variablenliste (5 bis 8 Variablen) mit verständlicher Kurzdefinition und Einheit
 Regionsauswahl (vordefiniert oder Bounding Box)

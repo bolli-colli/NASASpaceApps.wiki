@@ -122,12 +122,13 @@ Den vollständigen Bauplan und die Verifikation enthält [Specification, Abschni
 ### Offene Punkte
 
 - [ ] Spec v2 im Team freigeben
-- [ ] Regionsboxen für A1 (und A2, B) festlegen
-- [ ] Referenzwert für den CO₂-Trend nachschlagen (KNMI Climate Explorer oder Literatur)
-- [ ] Prüfen, ob die MERRA-2-Emissionen für die letzten Jahre aktuell genug sind; Gegenprobe mit OMI
-- [ ] Format der Giovanni-Data-IDs für den Live-Abruf mit Token prüfen
+- [x] Regionsboxen für A1 und A2 festlegen (`catalog/regions.yaml`). Offen: Boxen für Demo B (Schifffahrtsroute + Vergleichsmeer), Demo B ist im Katalog noch auskommentiert
+- [x] Referenzwert für den CO₂-Trend: NOAA GML, globales Wachstum 2015–2021 = 2,50 ppm/Jahr, akzeptierter Bereich 2,3–2,7 (`catalog/demos.yaml`). Die App findet 2,47 ppm/Jahr (95-%-KI 2,42–2,54). OCO-2 GEOS endet 2022-02, daher nur ~7 Jahre → Label bleibt *Weak*; für *Strong* bräuchte es ein längeres CO₂-Produkt
+- [x] MERRA-2-Emissionen gegen OMI geprüft (15.11.): **nicht aktuell**. Ohio Valley SO₂ seit 2005: MERRA-2 −3 %/Dekade (nicht signifikant), OMI −64 %/Dekade (strong). Für Trends menschengemachter Schadstoffe nach ~2005 zählt OMI; der Hinweis steht jetzt auf jeder MERRA-2-Karte
+- [x] Giovanni-Data-IDs geprüft: Format `<ShortName>_<Version>_<Variable>` (z. B. `OMSO2e_003_ColumnAmountSO2`), Liste unter `api.giovanni.earthdata.nasa.gov/configured-variables/`; im Cache-Aufbau genutzt
 - [ ] Abgabeformat (Video/Folien) im Participant Guide 2026 prüfen
-- [ ] MoSCoW-Seite auf v2 aktualisieren oder als „Stand v1“ archivieren
+- [x] MoSCoW-Seite als „Stand v1“ archiviert (Hinweis oben auf der Seite)
+- [x] Cache: MODIS-Wolken (A1) jetzt automatisch (CLDPROP, 291 Monate). Offen: MODIS-Schneealbedo (A2) läuft als AppEEARS-Auftrag
 
 ---
 
